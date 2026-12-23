@@ -481,6 +481,6 @@ function parent() {
 }
 
 document.addEventListener('contextmenu', e => { if (!app.classList.contains('parent')) e.preventDefault(); });
-if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => { });
+if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => { });
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { });
 home();
