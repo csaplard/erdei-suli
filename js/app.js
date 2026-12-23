@@ -95,10 +95,11 @@ function home() {
 }
 const GAMES = {
   misi: [['line', '<svg viewBox="0 0 70 40"><path d="M5 25C15 0 25 0 35 20S55 40 65 15" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/></svg>', 'Vonalak'],
-    ['write', '1 2 3', 'Számírás'], ['count', '🐞🐞', 'Számolás'], ['more', '🍎 &gt; 🍎', 'Több, kevesebb'], ['pattern', '🍄🌻🍄', 'Minták'], ['sound', '🐻 🐷', 'Szavak eleje']],
+    ['write', '1 2 3', 'Számírás'], ['count', '🐞🐞', 'Számolás'], ['more', '🍎 &gt; 🍎', 'Több, kevesebb'], ['pattern', '🍄🌻🍄', 'Minták'], ['sound', '🐻 🐷', 'Szavak eleje'],
+    ['where', '🌳🐿️', 'Hol van?'], ['path', '🦔 → 🏠', 'Merre menjen?'], ['build', '<svg viewBox="0 0 60 60"><path d="M8 30L30 4 52 30z" fill="#e8563f"/><path d="M13 31H47V58H13z" fill="#f5b82e"/></svg>', 'Építsd meg!']],
   rozi: [['times', '4 · 7', 'Szorzótábla'], ['calc', '36 + 27', 'Számolás százig'], ['story', '🦔 📖', 'Mesék'], ['words', 'j vagy ly', 'Szavak']]
 };
-const RUN = { line: gLine, write: gWrite, count: gCount, more: gMore, pattern: gPattern, sound: gSound, times: gTimes, calc: gCalc, story: shelf, words: gWords };
+const RUN = { line: gLine, write: gWrite, count: gCount, more: gMore, pattern: gPattern, sound: gSound, where: gWhere, path: gPath, build: gBuild, times: gTimes, calc: gCalc, story: shelf, words: gWords };
 function menu(hello) {
   playing = false; save();
   screen(`${who}`, `${meadow(S[who].flowers)}<div class="top"><button class="btn soft round" id="back" aria-label="Vissza">${icon('back')}</button></div>
@@ -443,6 +444,10 @@ function group(l, prefix, names) {
     return `<div class="bar"><span>${name}</span><div><i style="width:${pc}%"></i></div><span>${pc}% (${n} feladat)</span></div>`;
   }).join('');
 }
+function weakPlaces() {
+  const l = L.misi, w = PLACES.map(([s, r, base]) => ({ id: `v:${s}_${r}`, r, base, f: ['space', 'rel' + r] })).filter(x => l.seen(x) && l.recall(x) < 0.65);
+  return w.length ? `<p><b>Ezeket a térbeli szavakat érdemes otthon is használni:</b> ${[...new Set(w.map(x => REL_NAMES[x.r]))].join(', ')}.</p>` : '';
+}
 function parent() {
   const p = S.rozi, m = S.misi, lr = L.rozi, pool = Object.fromEntries(timesPool([2, 3, 4, 5, 6, 7, 8, 9, 10], null).map(x => [x.id, x]));
   const mins = w => Math.round((S[w].days[today()] || 0) / MIN), week = w => Math.round(Object.entries(S[w].days).filter(([d]) => Date.now() - new Date(d + 'T12:00') < 7.5 * DAY).reduce((a, [, v]) => a + v, 0) / MIN);
@@ -459,7 +464,7 @@ function parent() {
     <div class="field"><label>Gyakorolt szorzótáblák</label>${TABLE_ORDER.map(t => `<button class="chip ${p.tables.includes(t) ? 'on' : ''}" data-t="${t}" aria-pressed="${p.tables.includes(t)}">${t}</button>`).join('')}</div><p>Ha az utolsó tábla már jól megy, az app magától megnyitja a következőt.</p>
     <h3>Számolás százig, első próbálkozásra</h3>${group(lr, '', CALC.map(c => [c.id, c.name])).replace(/<div class="bar">/g, '<div class="bar">')}
     <h3>Szövegértés, első próbálkozásra</h3>${readBars}<h3>Szavak, első próbálkozásra</h3>${group(lr, '', [['j:', 'j vagy ly'], ['y:', 'Szótagolás'], ['h:', 'Hosszú és rövid hangok']])}</section>
-  <section class="sheet"><h2>${esc(m.name || 'Misi világa')}</h2><p>Ma ${mins('misi')} perc, az elmúlt 7 napban ${week('misi')} perc.</p><h3>Első próbálkozásra sikerült</h3>${group(L.misi, '', [['l:', 'Vonalvezetés'], ['w:', 'Számok írása'], ['c:', 'Számlálás 10-ig'], ['m:', 'Több vagy kevesebb'], ['p:', 'Minták folytatása'], ['s:', 'Szavak első hangja']])}</section>
+  <section class="sheet"><h2>${esc(m.name || 'Misi világa')}</h2><p>Ma ${mins('misi')} perc, az elmúlt 7 napban ${week('misi')} perc.</p><h3>Első próbálkozásra sikerült</h3>${group(L.misi, '', [['l:', 'Vonalvezetés'], ['w:', 'Számok írása'], ['c:', 'Számlálás 10-ig'], ['m:', 'Több vagy kevesebb'], ['p:', 'Minták folytatása'], ['s:', 'Szavak első hangja'], ['v:', 'Hol van? (térbeli szavak)'], ['r:', 'Merre menjen? (útvonal)'], ['b:', 'Építsd meg! (formák)']])}${weakPlaces()}</section>
   <section class="sheet"><h2>Beállítások</h2>
     <div class="field"><label for="nm">Név Misinél</label><input id="nm" maxlength="14" value="${esc(m.name)}" placeholder="Misi maci" autocomplete="off"></div><div class="field"><label for="nr">Név Rozinál</label><input id="nr" maxlength="14" value="${esc(p.name)}" placeholder="Rozi róka" autocomplete="off"></div>
     <div class="field"><label>Játékidő egyszerre</label>${[5, 10, 15, 20, 0].map(v => `<button class="chip ${S.set.minutes === v ? 'on' : ''}" data-m="${v}">${v ? v + ' perc' : 'nincs korlát'}</button>`).join('')}</div><p>Az idő leteltekor a kör végén a segítő elköszön, és 30 percig pihen.</p>

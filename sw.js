@@ -1,9 +1,9 @@
 // Internet nélküli működés: telepítéskor mindent eltesz, utána a tárolt példányból fut.
 // Ha bármelyik fájl változik, a VERSION értékét is át kell írni.
-const VERSION = 'erdei-suli-1';
+const VERSION = 'erdei-suli-2';
 importScripts('js/content.js');
 const AUDIO = [...Object.values(LINES).flatMap(o => Object.keys(o)), ...STORIES.map(s => s.id)];
-const FILES = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'js/content.js', 'js/engine.js', 'js/art.js', 'js/app.js',
+const FILES = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'js/content.js', 'js/engine.js', 'js/art.js', 'js/space.js', 'js/app.js',
   'icons/icon-192.png', 'icons/icon-512.png', ...AUDIO.map(a => `audio/${a}.mp3`)];
 self.addEventListener('install', e => e.waitUntil(
   caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));

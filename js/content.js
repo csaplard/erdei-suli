@@ -8,6 +8,21 @@ const LINES = {
     m_menu_more: 'Több vagy kevesebb.',
     m_menu_pattern: 'Minták.',
     m_menu_sound: 'Szavak eleje.',
+    m_menu_where: 'Hol van?',
+    m_menu_path: 'Merre menjen?',
+    m_menu_build: 'Építsd meg!',
+    m_path: 'Vezesd haza a sünit a nyilakkal!',
+    m_plan: 'Rakd ki előre az utat nyilakból, aztán nyomd meg a zöld gombot!',
+    m_bump: 'Hoppá, arra nem lehet menni!',
+    m_notyet: 'Még nem ért haza. Merre kell továbbmennie?',
+    m_up: 'Föl.',
+    m_down: 'Le.',
+    m_left: 'Balra.',
+    m_right: 'Jobbra.',
+    m_build: 'Húzd a formákat az árnyékukra!',
+    m_copy: 'Nézd meg jól a képet, és építsd meg ugyanígy az üres rácson!',
+    m_misfit: 'Ez nem oda való. Nézd meg jól, merre áll, és hol a helye!',
+    m_built: 'Nézd csak, ugyanolyan lett!',
     m_bee: 'Segíts a méhecskének eljutni a virághoz!',
     m_snail: 'Segíts a csigának eljutni a salátához!',
     m_bunny: 'Segíts a nyuszinak eljutni a répához!',
@@ -36,7 +51,25 @@ const LINES = {
     m_off3: 'Számold meg, hány lépés az ajtó!',
     m_off4: 'Építs tornyot tíz kockából!',
     m_off5: 'Ugrálj nyolcat, mint a nyuszi!',
+    m_off6: 'Bújj az asztal alá, aztán állj a szék mögé!',
+    m_off7: 'Lépj kettőt előre, aztán egyet jobbra!',
+    m_off8: 'Építs egy tornyot, és kérj meg valakit, hogy építsen ugyanolyat!',
     m_sleep: 'Misi most alszik. Gyere vissza később!'
+  },
+  // Hol van? p_ = az utasítás, i_ = ahová a gyerek tette
+  place: {
+    p_table_on: 'Tedd a cicát az asztalra!', p_table_under: 'Tedd a cicát az asztal alá!',
+    p_cloud_above: 'Tedd a madarat a felhő fölé!', p_cloud_below: 'Tedd a madarat a felhő alá!',
+    p_basket_in: 'Tedd a nyuszit a kosárba!', p_basket_front: 'Tedd a nyuszit a kosár elé!', p_basket_beside: 'Tedd a nyuszit a kosár mellé!',
+    p_bush_behind: 'Tedd a mókust a bokor mögé!', p_bush_front: 'Tedd a mókust a bokor elé!',
+    p_trees_between: 'Tedd a sünit a két fa közé!',
+    p_house_left: 'Tedd a kutyát a ház bal oldalára!', p_house_right: 'Tedd a kutyát a ház jobb oldalára!',
+    i_table_on: 'A cica az asztalon van.', i_table_under: 'A cica az asztal alatt van.', i_table_beside: 'A cica az asztal mellett van.',
+    i_cloud_above: 'A madár a felhő fölött van.', i_cloud_below: 'A madár a felhő alatt van.', i_cloud_beside: 'A madár a felhő mellett van.',
+    i_basket_in: 'A nyuszi a kosárban van.', i_basket_front: 'A nyuszi a kosár előtt van.', i_basket_beside: 'A nyuszi a kosár mellett van.',
+    i_bush_behind: 'A mókus a bokor mögött van.', i_bush_front: 'A mókus a bokor előtt van.', i_bush_beside: 'A mókus a bokor mellett van.',
+    i_trees_between: 'A süni a két fa között van.', i_trees_beside: 'A süni a fák mellett van.',
+    i_house_left: 'A kutya a ház bal oldalán van.', i_house_right: 'A kutya a ház jobb oldalán van.'
   },
   numbers: {
     n0: 'Nulla.', n1: 'Egy.', n2: 'Kettő.', n3: 'Három.', n4: 'Négy.', n5: 'Öt.',
@@ -235,4 +268,30 @@ const STORIES = [
   }
 ];
 
-if (typeof module !== 'undefined') module.exports = { LINES, SOUND_WORDS, STORIES, JLY, SYLL, SPELL, LINE_SHAPES, DIGITS, PATTERNS, PRAISE, TRAVELLERS };
+// Hol van? Egy 800×400-as jelenet: back = a tárgy mögötti helyek, front = a tárgy előttiek ([viszony, x, y])
+const SCENES = {
+  table: { who: '🐱', back: [['under', 400, 300]], front: [['on', 400, 122], ['beside', 645, 300]] },
+  cloud: { who: '🐦', back: [], front: [['above', 400, 62], ['below', 400, 325], ['beside', 665, 195]] },
+  basket: { who: '🐰', back: [['in', 400, 172]], front: [['front', 400, 332], ['beside', 645, 295]] },
+  bush: { who: '🐿️', back: [['behind', 246, 290]], front: [['front', 400, 325], ['beside', 660, 295]] },
+  trees: { who: '🦔', back: [], front: [['between', 400, 310], ['beside', 715, 310], ['beside', 85, 310]] },
+  house: { who: '🐶', back: [], front: [['left', 160, 305], ['right', 640, 305]] }
+};
+// [jelenet, viszony, mennyire könnyű]
+const PLACES = [['table', 'on', 2.2], ['basket', 'in', 2.2], ['table', 'under', 1.8], ['cloud', 'above', 1.3], ['cloud', 'below', 1.3], ['basket', 'beside', 1],
+  ['trees', 'between', 0.8], ['bush', 'behind', 0.7], ['bush', 'front', 0.5], ['basket', 'front', 0.5], ['house', 'left', -0.4], ['house', 'right', -0.4]];
+const REL_NAMES = { on: 'rajta', in: 'benne', under: 'alatta', above: 'fölötte', below: 'alatta', beside: 'mellette', between: 'között', behind: 'mögötte', front: 'előtte', left: 'bal', right: 'jobb' };
+
+// Építsd meg! 3×3-as rács, soronként. up = háromszög, sq = négyzet, ci = kör; bl, br, tl, tr = ferdén vágott négyzet, a derékszög sarka szerint
+const BUILDS = [
+  { id: 'house', g: '. up:r . / . sq:y . / . . .' },
+  { id: 'tree', g: '. up:g . / . up:g . / . sq:b .' },
+  { id: 'flower', g: '. ci:r . / . sq:g . / . sq:g .' },
+  { id: 'boat', g: '. bl:r . / tr:b sq:b tl:b / . . .' },
+  { id: 'rocket', g: '. up:r . / . sq:k . / br:y sq:k bl:y' },
+  { id: 'gem', g: 'br:k bl:k . / tr:k tl:k . / . . .' },
+  { id: 'fish', g: 'br:y bl:y br:r / tr:y tl:y tr:r / . . .' },
+  { id: 'castle', g: 'up:r . up:r / sq:y sq:y sq:y / . . .' }
+].map(b => ({ id: b.id, cells: b.g.split(/[ /]+/).map(c => c === '.' ? null : c) }));
+
+if (typeof module !== 'undefined') module.exports = { SCENES, PLACES, BUILDS, LINES, SOUND_WORDS, STORIES, JLY, SYLL, SPELL, LINE_SHAPES, DIGITS, PATTERNS, PRAISE, TRAVELLERS };

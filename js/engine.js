@@ -148,4 +148,24 @@ function splitTimes(n, t) {
   return { parts: [5, n - 5], sign: 1 };
 }
 
-if (typeof module !== 'undefined') module.exports = { Learner, timesPool, nextTable, CALC, makeCalc, jumps, splitTimes, DAY, MIN, TABLE_ORDER };
+// Merre menjen? Rácsos térkép, ahol a legrövidebb út pontosan n lépés.
+const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+function shortest(m, from = m.start) {
+  const key = (x, y) => y * m.w + x, dist = { [key(...from)]: 0 }, q = [from];
+  while (q.length) {
+    const [x, y] = q.shift(), d = dist[key(x, y)];
+    if (x === m.goal[0] && y === m.goal[1]) return d;
+    for (const [dx, dy] of Object.values(DIRS)) { const a = x + dx, b = y + dy; if (free(m, a, b) && !(key(a, b) in dist)) { dist[key(a, b)] = d + 1; q.push([a, b]); } }
+  }
+  return Infinity;
+}
+const free = (m, x, y) => x >= 0 && y >= 0 && x < m.w && y < m.h && !m.trees.includes(y * m.w + x);
+function makeMaze(n, trees, rnd = Math.random) {
+  for (;;) {
+    const w = 5, h = 4, at = () => [Math.floor(rnd() * w), Math.floor(rnd() * h)], m = { w, h, start: at(), goal: at(), trees: [] };
+    while (m.trees.length < trees) { const [x, y] = at(), k = y * w + x; if (!m.trees.includes(k)) m.trees.push(k); }
+    if (free(m, ...m.start) && free(m, ...m.goal) && shortest(m) === n) return m;
+  }
+}
+
+if (typeof module !== 'undefined') module.exports = { DIRS, shortest, free, makeMaze, Learner, timesPool, nextTable, CALC, makeCalc, jumps, splitTimes, DAY, MIN, TABLE_ORDER };
